@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Fitness Goals</h1>
+<div class="form-card wide">
+  <h2>Add or Update a Goal</h2>
+  <form method="post">
+    <label>Goal type</label>
+    <select name="goal_type" required>
+      <option value="daily_calories">Daily calories (kcal)</option>
+      <option value="weekly_workouts">Workouts per week</option>
+      <option value="target_weight">Target weight (kg)</option>
+    </select>
+    <label>Target value</label><input type="number" step="0.1" min="0.1" name="target_value" required>
+    <button type="submit">Save Goal</button>
+  </form>
+</div>
+<h2>My Saved Goals</h2>
+{% if goals %}
+<table><thead><tr><th>Goal</th><th>Target</th></tr></thead><tbody>
+{% for goal in goals %}<tr><td>{{ goal.goal_type.replace('_', ' ').title() }}</td><td>{{ goal.target_value }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="empty">You have not added any goals yet.</p>{% endif %}
+{% endblock %}
