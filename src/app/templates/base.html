@@ -4,15 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Smart Health & Fitness Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<!-- PLACEHOLDER layout: the real navigation is added by Mohamed Ayman (feature/mohamed-auth) -->
+<header>
+  <div class="container nav">
+    <a class="brand" href="{{ url_for('auth.home') }}">Health & Fitness Tracker</a>
+    {% if session.get('user_id') %}
+    <nav>
+      <a href="{{ url_for('auth.dashboard') }}">Home</a>
+      <a href="{{ url_for('profile.manage_profile') }}">Profile</a>
+      <a href="{{ url_for('goals.manage_goals') }}">Goals</a>
+      <a href="{{ url_for('workouts.history') }}">Workouts</a>
+      <a href="{{ url_for('progress.weight_tracking') }}">Weight</a>
+      <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </nav>
+    {% else %}
+    <nav><a href="{{ url_for('auth.login') }}">Login</a><a href="{{ url_for('auth.register') }}">Register</a></nav>
+    {% endif %}
+  </div>
+</header>
 <main class="container">
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}<div class="message {{ category }}">{{ message }}</div>{% endfor %}
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
+<footer><div class="container">CSAI 203 · Phase 4 Prototype</div></footer>
 </body>
 </html>
