@@ -11,8 +11,11 @@ workouts = Blueprint("workouts", __name__)
 # SECTION 1 - FR-10 Workout history        (owner: Mariam Abdelfarrag)
 # ============================================================
 @workouts.route("/workouts")
+@login_required
 def history():
-    return "Workout history - coming soon (Mariam Abdelfarrag)"
+    user = current_user()
+    records = Workout.query.filter_by(user_id=user.user_id).order_by(Workout.workout_date.desc()).all()
+    return render_template("workouts.html", workouts=records)
 
 
 # ============================================================
