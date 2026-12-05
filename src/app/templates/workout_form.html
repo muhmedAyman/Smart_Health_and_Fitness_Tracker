@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-card wide">
+  <h1>{{ 'Edit Workout' if workout else 'Add Workout' }}</h1>
+  <form method="post">
+    <label>Date</label><input type="date" name="workout_date" value="{{ workout.workout_date if workout else '' }}" required>
+    <label>Workout type</label><input name="workout_type" placeholder="Running, Strength, Yoga..." value="{{ workout.workout_type if workout else '' }}" required>
+    <label>Duration (minutes)</label><input type="number" min="1" name="duration_min" value="{{ workout.duration_min if workout else '' }}" required>
+    <label>Notes (optional)</label><textarea name="notes">{{ workout.notes if workout else '' }}</textarea>
+    <button type="submit">Save Workout</button>
+  </form>
+  <p><a href="{{ url_for('workouts.history') }}">Back to workout history</a></p>
+</div>
+{% endblock %}
