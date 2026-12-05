@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="welcome">
+  <h1>Welcome, {{ user.name }}!</h1>
+  <p>Keep your fitness information organized in one place.</p>
+</section>
+<div class="cards">
+  <a class="card" href="{{ url_for('profile.manage_profile') }}"><h2>Profile</h2><p>View and update your personal information.</p></a>
+  <a class="card" href="{{ url_for('goals.manage_goals') }}"><h2>Fitness Goals</h2><p>Set your personal fitness targets.</p></a>
+  <a class="card" href="{{ url_for('workouts.history') }}"><h2>Workouts</h2><p>Add, edit, delete and review workouts.</p></a>
+  <a class="card" href="{{ url_for('progress.weight_tracking') }}"><h2>Weight Tracking</h2><p>Record your weight and review previous entries.</p></a>
+</div>
+{% endblock %}
