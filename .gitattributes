@@ -1,0 +1,5 @@
+# Keep evidence documents and images byte-identical across platforms.
+*.pdf binary
+*.png binary
+*.webp binary
+*.jpg binary

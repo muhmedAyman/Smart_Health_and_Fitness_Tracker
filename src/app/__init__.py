@@ -4,7 +4,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
-from config import Config
+from config import CONFIGS
 
 db = SQLAlchemy()
 csrf = CSRFProtect()
@@ -20,9 +20,17 @@ def _enable_sqlite_foreign_keys(dbapi_connection, connection_record):
         cursor.close()
 
 
-def create_app(test_config=None):
+def create_app(config_name=None, test_config=None):
+    # Accept the original dictionary argument used by the Phase 5 tests.
+    if isinstance(config_name, dict):
+        test_config = config_name
+        config_name = "testing" if test_config.get("TESTING") else None
+    config_name = config_name or os.getenv("FLASK_ENV", "development")
+    if config_name not in CONFIGS:
+        raise ValueError("Unknown application configuration")
     app = Flask(__name__, instance_relative_config=True)
-    app.config.from_object(Config)
+    app.config.from_object(CONFIGS[config_name])
+    app.config["APP_ENV"] = config_name
     if test_config:
         app.config.update(test_config)
     os.makedirs(app.instance_path, exist_ok=True)
