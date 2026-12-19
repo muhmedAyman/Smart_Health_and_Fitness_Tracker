@@ -1,5 +1,5 @@
 """Starter food catalogue shared by seed.py and application start-up."""
-from src.app import db
+from src.app.repositories import data as repo
 from src.app.models import FoodItem
 
 DEFAULT_FOODS = [
@@ -18,8 +18,8 @@ def seed_foods():
     """Insert any missing default foods. Safe to run repeatedly."""
     added = 0
     for name, calories, serving in DEFAULT_FOODS:
-        if not FoodItem.query.filter_by(name=name).first():
-            db.session.add(FoodItem(name=name, calories_per_serving=calories, serving_description=serving))
+        if not repo.food_by_name(name):
+            repo.add(FoodItem(name=name, calories_per_serving=calories, serving_description=serving))
             added += 1
-    db.session.commit()
+    repo.save()
     return added

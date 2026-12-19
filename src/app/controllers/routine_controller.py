@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
-from src.app import db
+from src.app.repositories import data as repo
 from src.app.models import WorkoutRoutine, RoutineExercise, RoutineShare, User
 from src.app.controllers.helpers import login_required, current_user, owned_or_404, bounded_int
 
@@ -17,20 +17,18 @@ def routine_list():
             flash("Enter a title and valid visibility.", "error")
         else:
             routine = WorkoutRoutine(owner_id=user.user_id, title=title, description=description, visibility=visibility)
-            db.session.add(routine)
-            db.session.commit()
+            repo.add(routine)
+            repo.save()
             flash("Routine created.", "success")
             return redirect(url_for("routines.routine_detail", routine_id=routine.routine_id))
-    mine = WorkoutRoutine.query.filter_by(owner_id=user.user_id).order_by(WorkoutRoutine.routine_id.desc()).all()
-    shared = WorkoutRoutine.query.filter(WorkoutRoutine.visibility == "public").all()
-    shared += [s.routine for s in RoutineShare.query.filter_by(recipient_id=user.user_id).all() if s.routine.visibility != "private"]
-    shared = list({r.routine_id: r for r in shared if r.owner_id != user.user_id}.values())
+    mine = repo.routines_for(user.user_id)
+    shared = repo.visible_routines(user.user_id)
     return render_template("routines.html", routines=mine, shared=shared)
 
 @routines.route("/routines/<int:routine_id>", methods=["GET", "POST"])
 @login_required
 def routine_detail(routine_id):
-    routine = db.session.get(WorkoutRoutine, routine_id)
+    routine = repo.get(WorkoutRoutine, routine_id)
     if routine is None:
         abort(404)
     user = current_user()
@@ -45,9 +43,9 @@ def routine_detail(routine_id):
             reps = bounded_int(request.form.get("repetitions") or "0", 0, 10_000) or None
             order = bounded_int(request.form.get("order_no") or "1", 1, 1000)
             if not name or len(name) > 100: raise ValueError
-            db.session.add(RoutineExercise(routine_id=routine.routine_id, exercise_name=name, sets=sets,
+            repo.add(RoutineExercise(routine_id=routine.routine_id, exercise_name=name, sets=sets,
                                            repetitions=reps, order_no=order, instructions=request.form.get("instructions", "")))
-            db.session.commit()
+            repo.save()
             return redirect(url_for("routines.routine_detail", routine_id=routine_id))
         except ValueError:
             flash("Enter valid exercise details.", "error")
@@ -58,18 +56,18 @@ def routine_detail(routine_id):
 def share_routine(routine_id):
     routine = owned_or_404(WorkoutRoutine, "routine_id", routine_id, current_user().user_id, owner_field="owner_id")
     email = request.form.get("email", "").strip().lower()
-    recipient = User.query.filter_by(email=email).first() if email else None
+    recipient = repo.user_by_email(email) if email else None
     if not recipient:
         flash("Enter the email of an existing user.", "error")
     elif recipient.user_id == current_user().user_id:
         flash("You cannot share a routine with yourself.", "error")
     else:
-        existing = RoutineShare.query.filter_by(routine_id=routine_id, recipient_id=recipient.user_id).first()
+        existing = repo.routine_share(routine_id, recipient.user_id)
         if not existing:
-            db.session.add(RoutineShare(routine_id=routine_id, recipient_id=recipient.user_id))
+            repo.add(RoutineShare(routine_id=routine_id, recipient_id=recipient.user_id))
         if routine.visibility == "private":
             routine.visibility = "shared"
-        db.session.commit()
+        repo.save()
         flash("Routine shared.", "success")
     return redirect(url_for("routines.routine_detail", routine_id=routine_id))
 
@@ -84,7 +82,7 @@ def change_visibility(routine_id):
     else:
         routine.visibility = visibility
         if visibility == "private":
-            RoutineShare.query.filter_by(routine_id=routine_id).delete()
-        db.session.commit()
+            repo.clear_shares(routine_id)
+        repo.save()
         flash("Visibility updated.", "success")
     return redirect(url_for("routines.routine_detail", routine_id=routine_id))

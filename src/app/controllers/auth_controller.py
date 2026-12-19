@@ -4,7 +4,7 @@ from email.message import EmailMessage
 from email_validator import validate_email, EmailNotValidError
 from sqlalchemy.exc import IntegrityError
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
-from src.app import db
+from src.app.repositories import data as repo
 from src.app.models import User, PasswordResetToken
 from src.app.controllers.helpers import current_user, login_required
 
@@ -52,16 +52,16 @@ def register():
         password = request.form.get("password", "")
         if not name or len(name) > 100 or not _valid_email(email) or len(password) < 8:
             flash("Enter a name, valid email, and password of at least 8 characters.", "error")
-        elif User.query.filter_by(email=email).first():
+        elif repo.user_by_email(email):
             flash("This email is already registered.", "error")
         else:
             user = User(name=name, email=email)
             user.set_password(password)
-            db.session.add(user)
+            repo.add(user)
             try:
-                db.session.commit()
+                repo.save()
             except IntegrityError:
-                db.session.rollback()
+                repo.rollback()
                 flash("This email is already registered.", "error")
                 return render_template("register.html")
             flash("Account created. Please log in.", "success")
@@ -73,7 +73,7 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        user = User.query.filter_by(email=email).first()
+        user = repo.user_by_email(email)
         if user and user.check_password(password):
             session.clear()
             session["user_id"] = user.user_id
@@ -97,7 +97,7 @@ def dashboard():
 def forgot_password():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
-        user = User.query.filter_by(email=email).first()
+        user = repo.user_by_email(email)
         if user:
             token = secrets.token_urlsafe(32)
             record = PasswordResetToken(
@@ -105,8 +105,8 @@ def forgot_password():
                 token_hash=hashlib.sha256(token.encode()).hexdigest(),
                 expires_at=_utcnow() + timedelta(minutes=current_app.config["RESET_TOKEN_MINUTES"])
             )
-            db.session.add(record)
-            db.session.commit()
+            repo.add(record)
+            repo.save()
             try:
                 _send_reset_email(user, token)
             except Exception:
@@ -118,7 +118,7 @@ def forgot_password():
 @auth.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):
     token_hash = hashlib.sha256(token.encode()).hexdigest()
-    record = PasswordResetToken.query.filter_by(token_hash=token_hash, used=False).first()
+    record = repo.reset_token(token_hash)
     if not record or record.expires_at < _utcnow():
         flash("This reset link is invalid or expired.", "error")
         return redirect(url_for("auth.forgot_password"))
@@ -127,11 +127,11 @@ def reset_password(token):
         if len(password) < 8:
             flash("Password must contain at least 8 characters.", "error")
         else:
-            user = db.session.get(User, record.user_id)
+            user = repo.get(User, record.user_id)
             user.set_password(password)
             # Invalidate every outstanding reset link for this account, not just the one used.
-            PasswordResetToken.query.filter_by(user_id=user.user_id, used=False).update({"used": True})
-            db.session.commit()
+            repo.invalidate_tokens(user.user_id)
+            repo.save()
             flash("Password updated. Please log in.", "success")
             return redirect(url_for("auth.login"))
     return render_template("reset_password.html")
