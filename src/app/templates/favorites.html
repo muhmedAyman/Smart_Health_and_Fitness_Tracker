@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Favorite routines</h1><p><a href="{{ url_for('routines.routine_list') }}">Browse routines</a></p>
+<ul>{% for r in routines %}<li><a href="{{ url_for('routines.routine_detail',routine_id=r.routine_id) }}">{{ r.title }}</a>
+<form method="post" action="{{ url_for('bonus.toggle_favorite',routine_id=r.routine_id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Remove favorite</button></form></li>{% else %}<li>No favorites yet.</li>{% endfor %}</ul>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Water tracking</h1>
+<div class="form-card wide"><h2>Log water</h2><form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Date</label><input type="date" name="record_date" value="{{ selected }}" required>
+<label>Amount (ml)</label><input type="number" name="amount_ml" min="1" max="100000" required>
+<button>Save water record</button></form></div>
+<form method="get" class="form-card wide"><label>View date</label><input type="date" name="date" value="{{ selected }}" required><button>Show records</button></form>
+<h2>Recorded total: {{ total }} ml</h2>
+<table><tr><th>Amount (ml)</th><th>Action</th></tr>{% for r in records %}<tr><td>{{ r.amount_ml }}</td><td><form method="post" action="{{ url_for('bonus.delete_water',record_id=r.record_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>{% else %}<tr><td colspan="2">No records for this date.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -142,3 +142,18 @@ class RoutineShare(db.Model):
     recipient_id = db.Column(db.Integer, db.ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False)
     shared_at = db.Column(db.DateTime, nullable=False, default=_utcnow)
     __table_args__ = (db.UniqueConstraint("routine_id", "recipient_id", name="uq_routine_recipient"),)
+
+
+class WaterRecord(db.Model):
+    __tablename__ = "water_records"
+    record_id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    record_date = db.Column(db.Date, nullable=False)
+    amount_ml = db.Column(db.Integer, nullable=False)
+
+
+class RoutineFavorite(db.Model):
+    __tablename__ = "routine_favorites"
+    user_id = db.Column(db.Integer, db.ForeignKey("users.user_id", ondelete="CASCADE"), primary_key=True)
+    routine_id = db.Column(db.Integer, db.ForeignKey("workout_routines.routine_id", ondelete="CASCADE"), primary_key=True)
+    routine = db.relationship("WorkoutRoutine")

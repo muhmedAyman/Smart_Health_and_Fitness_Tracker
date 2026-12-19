@@ -140,3 +140,21 @@ def exercise_for(entry_id, user_id):
     return ExerciseEntry.query.join(Workout).filter(
         ExerciseEntry.entry_id == entry_id, Workout.user_id == user_id).first_or_404()
 
+
+def water_for(user_id, day=None):
+    from src.app.models import WaterRecord
+    query = WaterRecord.query.filter_by(user_id=user_id)
+    if day is not None:
+        query = query.filter_by(record_date=day)
+    return query.order_by(WaterRecord.record_date.desc(), WaterRecord.record_id.desc()).all()
+
+
+def favorite_for(user_id, routine_id):
+    from src.app.models import RoutineFavorite
+    return RoutineFavorite.query.filter_by(user_id=user_id, routine_id=routine_id).first()
+
+
+def favorites_for(user_id):
+    from src.app.models import RoutineFavorite
+    return [record.routine for record in RoutineFavorite.query.filter_by(user_id=user_id).all()
+            if record.routine.can_view(user_id)]

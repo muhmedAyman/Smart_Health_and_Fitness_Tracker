@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}
+<div class="form-card wide"><h1>Edit meal details</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Date</label><input type="date" name="meal_date" value="{{ meal.meal_date }}" required>
+<label>Category</label><select name="meal_type">{% for c in ['breakfast','lunch','dinner','snack'] %}<option {% if meal.meal_type == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+<button>Save details</button> <a href="{{ url_for('meals.meal_list') }}">Cancel</a></form></div>
+{% endblock %}
