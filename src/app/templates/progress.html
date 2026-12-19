@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Progress charts</h1>
+<p>Select a chart to view your own records. Workout data is grouped by week; calorie data can be compared with your daily target.</p>
+<div class="filters"><label>Start</label><input id="date-start" type="date" value="{{ start }}"><label>End</label><input id="date-end" type="date" value="{{ end }}"></div>
+<div class="toolbar"><button type="button" onclick="loadChart('weight')">Weight over time</button><button type="button" onclick="loadChart('workouts')">Workouts per week</button><button type="button" onclick="loadChart('calories')">Daily calories</button></div>
+<div class="chart-card"><canvas id="progressChart" aria-label="Progress chart" role="img"></canvas><p id="chartMessage" class="empty">Choose a chart above. If there is insufficient data, add records first.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+let activeChart = null;
+async function loadChart(kind) {
+  const message = document.getElementById('chartMessage');
+  message.textContent = 'Loading your data…';
+  try {
+    const start = document.getElementById("date-start").value;
+    const end = document.getElementById("date-end").value;
+    const response = await fetch(`/api/progress/${kind}?start=${start}&end=${end}`);
+    if (!response.ok) throw new Error('Could not load chart data');
+    const result = await response.json();
+    const labels = result.data.map(row => row.date);
+    const values = result.data.map(row => row.value);
+    const datasets = [{label: kind === 'weight' ? 'Weight (' + result.unit + ')' : kind === 'workouts' ? 'Workouts per week' : 'Calories (kcal)', data: values, borderWidth: 2, tension: .25}];
+    if (kind === 'calories' && result.target !== null) datasets.push({label: 'Daily calorie target', data: labels.map(() => result.target), borderDash: [6,4], borderWidth: 2});
+    if (activeChart) activeChart.destroy();
+    if (labels.length < 2) {
+      message.textContent = 'Not enough records for this period. Add more records first.';
+      return;
+    }
+    activeChart = new Chart(document.getElementById('progressChart'), {type:'line', data:{labels, datasets}, options:{responsive:true, maintainAspectRatio:true, scales:{y:{beginAtZero:true}}}});
+    message.textContent = result.data.length ? `${result.data.length} data point(s), ${result.start} to ${result.end}.` : 'No records for this period yet. Add records to display a meaningful chart.';
+  } catch (error) { message.textContent = error.message; }
+}
+</script>
+{% endblock %}

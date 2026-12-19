@@ -1,16 +1,1 @@
-{% extends 'base.html' %}
-{% block content %}
-<h1>Weight Tracking</h1>
-<div class="form-card wide">
-  <h2>Record Weight</h2>
-  <form method="post">
-    <label>Date</label><input type="date" name="record_date" required>
-    <label>Weight (kg)</label><input type="number" name="weight_value" step="0.1" min="0.1" required>
-    <button type="submit">Save Weight</button>
-  </form>
-</div>
-<h2>Previous Records</h2>
-{% if records %}<table><thead><tr><th>Date</th><th>Weight (kg)</th></tr></thead><tbody>
-{% for record in records %}<tr><td>{{ record.record_date }}</td><td>{{ record.weight_value }}</td></tr>{% endfor %}
-</tbody></table>{% else %}<p class="empty">No weight records yet.</p>{% endif %}
-{% endblock %}
+{% extends 'base.html' %}{% block content %}<h1>Weight tracking</h1><div class="form-card wide"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Date</label><input type="date" name="record_date" value="{{ today }}" required><label>Weight ({{ "lb" if imperial else "kg" }})</label><input type="number" step=".1" min=".1" name="weight_value" required><button>Save weight</button></form></div><table><tr><th>Date</th><th>Weight</th></tr>{% for r in records %}<tr><td>{{ r.record_date }}</td><td>{{ (r.weight_value * 2.20462)|round(2) if imperial else r.weight_value }} {{ "lb" if imperial else "kg" }}</td></tr>{% else %}<tr><td colspan="2">No weight records yet.</td></tr>{% endfor %}</table>{% endblock %}
