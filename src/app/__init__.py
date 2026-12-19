@@ -65,14 +65,8 @@ def create_app(config_name=None, test_config=None):
     app.register_error_handler(500, _error_page(500, "Something went wrong", "An unexpected error occurred. Please try again."))
 
     with app.app_context():
-        db.create_all()
-        # Add the new optional fields to existing SQLite databases without deleting records.
-        columns = [row[1] for row in db.session.execute(db.text("PRAGMA table_info(meal_items)"))]
-        if "custom_food_name" not in columns:
-            db.session.execute(db.text("ALTER TABLE meal_items ADD COLUMN custom_food_name VARCHAR(120)"))
-        if "custom_calories_per_serving" not in columns:
-            db.session.execute(db.text("ALTER TABLE meal_items ADD COLUMN custom_calories_per_serving FLOAT"))
-        db.session.commit()
+        from src.app.repositories.schema import initialize
+        initialize()
         # Make a fresh install (including Docker) usable straight away; tests manage their own data.
         if not app.config.get("TESTING"):
             from src.app.seed_data import seed_foods

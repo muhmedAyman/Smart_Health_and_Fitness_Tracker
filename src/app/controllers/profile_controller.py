@@ -1,6 +1,6 @@
 from datetime import datetime, date
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from src.app import db
+from src.app.repositories import data as repo
 from src.app.controllers.helpers import login_required, current_user, finite_float
 
 profile = Blueprint("profile", __name__)
@@ -23,7 +23,7 @@ def manage_profile():
                 raise ValueError
             if len(name) > 100: raise ValueError
             user.name, user.height_cm, user.date_of_birth, user.preferred_units = name, height, dob, units
-            db.session.commit()
+            repo.save()
             flash("Profile updated.", "success")
             return redirect(url_for("profile.manage_profile"))
         except ValueError:

@@ -1,12 +1,12 @@
 import math
 from functools import wraps
 from flask import session, redirect, url_for, abort
-from src.app import db
+from src.app.repositories import data as repo
 from src.app.models import User
 
 
 def db_user(user_id):
-    return db.session.get(User, user_id)
+    return repo.get(User, user_id)
 
 
 def current_user():
@@ -27,8 +27,7 @@ def login_required(view):
 
 
 def owned_or_404(model, id_field, object_id, user_id, owner_field="user_id"):
-    record = model.query.filter(getattr(model, id_field) == object_id,
-                                getattr(model, owner_field) == user_id).first()
+    record = repo.owned(model, id_field, object_id, user_id, owner_field)
     if record is None:
         abort(404)
     return record
@@ -52,7 +51,7 @@ def bounded_int(raw, minimum=0, maximum=100_000):
 
 def active_calorie_goal(user_id, day):
     from src.app.models import FitnessGoal
-    goal = FitnessGoal.query.filter_by(user_id=user_id, goal_type="daily_calories").first()
+    goal = repo.goal_for(user_id, "daily_calories")
     if goal and (not goal.start_date or goal.start_date <= day) and (not goal.end_date or goal.end_date >= day):
         return goal
     return None

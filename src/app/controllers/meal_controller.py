@@ -1,6 +1,6 @@
 from datetime import date
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from src.app import db
+from src.app.repositories import data as repo
 from src.app.models import Meal, MealItem, FoodItem, FitnessGoal
 from src.app.controllers.helpers import login_required, current_user, owned_or_404, finite_float, bounded_int, active_calorie_goal
 
@@ -10,7 +10,7 @@ MANUAL_FOOD = "__manual_food__"
 
 
 def available_foods():
-    return FoodItem.query.filter(FoodItem.name != MANUAL_FOOD).order_by(FoodItem.name).all()
+    return repo.foods(MANUAL_FOOD)
 
 
 def read_items():
@@ -25,11 +25,11 @@ def read_items():
         if len(names) != len(quantities) or len(calories) != len(quantities):
             raise ValueError
         # Manual values belong to each meal item, not to the shared food catalogue.
-        food = FoodItem.query.filter_by(name=MANUAL_FOOD).first()
+        food = repo.food_by_name(MANUAL_FOOD)
         if food is None:
             food = FoodItem(name=MANUAL_FOOD, calories_per_serving=0, serving_description="Manual entry")
-            db.session.add(food)
-            db.session.flush()
+            repo.add(food)
+            repo.flush()
         for name, raw_calories, raw_quantity in zip(names, calories, quantities):
             name = name.strip()
             unit_calories = finite_float(raw_calories)
@@ -44,7 +44,7 @@ def read_items():
         if len(food_ids) != len(quantities):
             raise ValueError
         for food_id, raw_quantity in zip(food_ids, quantities):
-            food = db.session.get(FoodItem, bounded_int(food_id, 1, 2**63 - 1))
+            food = repo.get(FoodItem, bounded_int(food_id, 1, 2**63 - 1))
             quantity = finite_float(raw_quantity, 10_000)
             if not food or food.name == MANUAL_FOOD or quantity <= 0 or food.calories_per_serving is None or finite_float(food.calories_per_serving) < 0:
                 raise ValueError
@@ -55,7 +55,7 @@ def read_items():
 @meals.get("/meals")
 @login_required
 def meal_list():
-    items = Meal.query.filter_by(user_id=current_user().user_id).order_by(Meal.meal_date.desc()).all()
+    items = repo.meals_for(current_user().user_id)
     return render_template("meals.html", meals=items)
 
 @meals.route("/meals/new", methods=["GET", "POST"])
@@ -71,12 +71,12 @@ def create_meal():
             items = read_items()
             meal = Meal(user_id=current_user().user_id, meal_date=meal_date, meal_type=meal_type)
             meal.items.extend(items)
-            db.session.add(meal)
-            db.session.commit()
+            repo.add(meal)
+            repo.save()
             flash("Meal saved and calories calculated.", "success")
             return redirect(url_for("meals.meal_list"))
         except (ValueError, TypeError):
-            db.session.rollback()
+            repo.rollback()
             flash("Choose a valid date and category, enter a food name, non-negative calories and positive quantity.", "error")
     return render_template("meal_form.html", foods=foods, today=date.today().isoformat())
 
@@ -88,25 +88,24 @@ def manage_items(meal_id):
     if request.method == "POST":
         try:
             meal.items.extend(read_items())
-            db.session.commit()
+            repo.save()
             return redirect(url_for("meals.manage_items", meal_id=meal_id))
         except (ValueError, TypeError):
-            db.session.rollback()
+            repo.rollback()
             flash("Enter a food name, non-negative calories and positive quantity.", "error")
     return render_template("meal_items.html", meal=meal, foods=foods)
 
 @meals.post("/meal-items/<int:item_id>/update")
 @login_required
 def update_item(item_id):
-    item = MealItem.query.join(Meal).filter(MealItem.meal_item_id == item_id,
-        Meal.user_id == current_user().user_id).first_or_404()
+    item = repo.meal_item_for(item_id, current_user().user_id)
     try:
         quantity = finite_float(request.form.get("quantity", "0"), 10_000)
         if quantity <= 0 or item.unit_calories is None or finite_float(item.unit_calories) < 0:
             raise ValueError
         item.quantity = quantity
         item.calculated_calories = round(quantity * item.unit_calories, 2)
-        db.session.commit()
+        repo.save()
     except ValueError:
         flash("Quantity must be positive.", "error")
     return redirect(url_for("meals.manage_items", meal_id=item.meal_id))
@@ -114,16 +113,15 @@ def update_item(item_id):
 @meals.post("/meal-items/<int:item_id>/delete")
 @login_required
 def delete_item(item_id):
-    item = MealItem.query.join(Meal).filter(MealItem.meal_item_id == item_id,
-        Meal.user_id == current_user().user_id).first_or_404()
+    item = repo.meal_item_for(item_id, current_user().user_id)
     meal_id = item.meal_id
     if len(item.meal.items) == 1:
-        db.session.delete(item.meal)
-        db.session.commit()
+        repo.delete(item.meal)
+        repo.save()
         flash("Empty meal removed.", "success")
         return redirect(url_for("meals.meal_list"))
-    db.session.delete(item)
-    db.session.commit()
+    repo.delete(item)
+    repo.save()
     return redirect(url_for("meals.manage_items", meal_id=meal_id))
 
 @meals.get("/summary")
@@ -134,7 +132,7 @@ def daily_summary():
     except ValueError:
         selected = date.today()
         flash("Invalid date; showing today.", "error")
-    entries = Meal.query.filter_by(user_id=current_user().user_id, meal_date=selected).all()
+    entries = repo.meals_on(current_user().user_id, selected)
     total = round(sum(m.total_calories for m in entries), 2)
     goal = active_calorie_goal(current_user().user_id, selected)
     target = goal.target_value if goal else None

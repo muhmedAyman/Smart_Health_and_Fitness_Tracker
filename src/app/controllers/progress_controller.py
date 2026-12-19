@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
-from src.app import db
+from src.app.repositories import data as repo
 from src.app.models import WeightRecord, Workout, Meal, FitnessGoal
 from src.app.controllers.helpers import login_required, current_user, finite_float, active_calorie_goal
 
@@ -19,13 +19,13 @@ def weight_tracking():
             if value > 700:
                 raise ValueError
             if value <= 0: raise ValueError
-            db.session.add(WeightRecord(user_id=user.user_id, record_date=when, weight_value=value))
-            db.session.commit()
+            repo.add(WeightRecord(user_id=user.user_id, record_date=when, weight_value=value))
+            repo.save()
             flash("Weight record saved.", "success")
             return redirect(url_for("progress.weight_tracking"))
         except ValueError:
             flash("Enter a valid date and positive weight.", "error")
-    records = WeightRecord.query.filter_by(user_id=user.user_id).order_by(WeightRecord.record_date.desc()).all()
+    records = repo.weights_for(user.user_id)
     return render_template("weight.html", records=records, today=date.today().isoformat(), imperial=user.preferred_units == "imperial")
 
 @progress.get("/progress")
@@ -45,12 +45,12 @@ def chart_data(kind):
     except ValueError:
         return jsonify({"error": "Invalid date range"}), 400
     if kind == "weight":
-        rows = WeightRecord.query.filter(WeightRecord.user_id == user_id, WeightRecord.record_date >= start, WeightRecord.record_date <= end).order_by(WeightRecord.record_date).all()
+        rows = repo.weights_between(user_id, start, end)
         imperial = current_user().preferred_units == "imperial"
         data = [{"date": r.record_date.isoformat(), "value": round(r.weight_value * 2.20462, 2) if imperial else r.weight_value} for r in rows]
         return jsonify({"kind": kind, "start": start.isoformat(), "end": end.isoformat(), "unit": "lb" if imperial else "kg", "data": data})
     elif kind == "workouts":
-        rows = Workout.query.filter(Workout.user_id == user_id, Workout.workout_date >= start, Workout.workout_date <= end).order_by(Workout.workout_date).all()
+        rows = repo.workouts_between(user_id, start, end)
         grouped = {}
         for row in rows:
             week_start = row.workout_date.fromordinal(row.workout_date.toordinal() - row.workout_date.weekday())
@@ -58,7 +58,7 @@ def chart_data(kind):
             grouped[key] = grouped.get(key, 0) + 1
         data = [{"date": k, "value": v} for k, v in sorted(grouped.items())]
     elif kind == "calories":
-        rows = Meal.query.filter(Meal.user_id == user_id, Meal.meal_date >= start, Meal.meal_date <= end).order_by(Meal.meal_date).all()
+        rows = repo.meals_between(user_id, start, end)
         grouped = {}
         for row in rows: grouped[row.meal_date.isoformat()] = grouped.get(row.meal_date.isoformat(), 0) + row.total_calories
         data = [{"date": k, "value": round(v, 2)} for k, v in sorted(grouped.items())]
