@@ -1,4 +1,4 @@
-# Smart Health & Fitness Tracker — Phase 5
+# Smart Health & Fitness Tracker — Bonus edition
 
 A Flask MVC wellness tracker using SQLite. The same Phase 4 controller naming, templates and visual style are preserved.
 
@@ -41,9 +41,9 @@ A Flask MVC wellness tracker using SQLite. The same Phase 4 controller naming, t
 Register your own account. The food catalogue is seeded separately; no shared demo password is embedded.
 
 ## Run tests
-`pytest`
+`python -m pytest -v --cov=src.app.controllers --cov=src.app.repositories --cov-report=term-missing --cov-fail-under=80`
 
-The suite contains 28 automated test functions, including a CSRF-enabled form test and two manual-food regression tests. The team ran the preceding 26-test baseline inside Docker: 26 passed in 20.46 seconds. See docs/evidence/05_Docker_Pytest_26_Passed.png and docs/NFR_Verification.md. It uses a temporary SQLite database and disables CSRF only in the test configuration.
+The Phase 5 baseline contains 28 automated test functions, including a CSRF-enabled form test and two manual-food regression tests. The team ran the preceding 26-test baseline inside Docker: 26 passed in 20.46 seconds. See docs/evidence/05_Docker_Pytest_26_Passed.png and docs/NFR_Verification.md. It uses a temporary SQLite database and disables CSRF only in the test configuration.
 
 ## Docker
 `docker compose up --build`
@@ -63,3 +63,16 @@ Keep one integrated project in the repository. Team members can work on separate
 
 ### Logging meals
 Enter a food name, calories per serving and quantity (including decimal quantities). The form previews calories × quantity and the server calculates the saved total. The optional preset list fills the name and calories; both remain editable. Existing SQLite records are preserved by an additive schema update at startup. Back up the database before upgrading.
+
+
+## Bonus edition
+- FR-21: Search own meals by food name and category.
+- FR-22: Edit a meal's date and category without changing items.
+- FR-23: Log, view and delete water records by date (ml).
+- FR-24: Favorite and unfavorite accessible workout routines.
+- FR-25: Export own meal, workout, weight and water records as CSV.
+- All SQLAlchemy queries and transactions now go through repositories/data.py, with initialization in repositories/schema.py.
+- Factory modes: development, testing (isolated in-memory SQLite), production; the original dictionary configuration interface is supported.
+- SMTPMailAdapter/LocalMailAdapter wrap delivery; MetricUnits/ImperialUnits are interchangeable weight strategies.
+
+Use Docker Compose from this folder as before. To test, use the coverage command above or prepend `docker compose exec web` to it. A local test transcript is in docs/bonus/evidence. GitHub Actions produces a coverage XML artifact and verifies the Docker image. Follow the separate bonus branch guide to finish GitHub submission.

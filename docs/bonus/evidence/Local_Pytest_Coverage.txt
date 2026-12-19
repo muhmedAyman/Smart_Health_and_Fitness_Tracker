@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0
+rootdir: /workspace/scratch/f31e2d715f86/bonus_build/Smart_Health_Fitness_Tracker
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-6.0.0, anyio-4.14.2
+collected 38 items
+
+tests/test_auth_profile.py .......                                       [ 18%]
+tests/test_bonus.py ..........                                           [ 44%]
+tests/test_goals_progress.py ...                                         [ 52%]
+tests/test_meals.py .....                                                [ 65%]
+tests/test_robustness.py .......                                         [ 84%]
+tests/test_workouts_routines.py ......                                   [100%]
+
+---------- coverage: platform linux, python 3.12.16-final-0 ----------
+Name                                         Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------------
+src/app/controllers/__init__.py                  0      0   100%
+src/app/controllers/auth_controller.py         103     12    88%   32, 50-53, 99-100, 103, 110-111, 115, 124
+src/app/controllers/bonus_controller.py         94      2    98%   21, 94
+src/app/controllers/goal_controller.py          56     10    82%   23, 25, 28, 49, 51, 57-61
+src/app/controllers/helpers.py                  40      0   100%
+src/app/controllers/meal_controller.py         125     16    87%   23, 45, 50, 72, 95-97, 107, 111-112, 125-127, 134-136
+src/app/controllers/profile_controller.py       35      7    80%   20, 23, 29-30, 34-36
+src/app/controllers/progress_controller.py      65      5    92%   20, 44, 56-58
+src/app/controllers/routine_controller.py       78      3    96%   33, 39, 61
+src/app/controllers/workout_controller.py       85     12    86%   18-20, 73-74, 81-82, 88-92
+src/app/repositories/__init__.py                 0      0   100%
+src/app/repositories/data.py                    84      4    95%   131, 133, 135, 140
+src/app/repositories/schema.py                   9      0   100%
+--------------------------------------------------------------------------
+TOTAL                                          774     71    91%
+Coverage XML written to file coverage.xml
+
+Required test coverage of 80% reached. Total coverage: 90.83%
+
+============================== 38 passed in 7.22s ==============================
