@@ -1,0 +1,6 @@
+Tester,Elapsed_seconds,Completed_without_help,Criterion
+T01,30,Yes,PASS
+T02,35,Yes,PASS
+T03,33,Yes,PASS
+T04,40,Yes,PASS
+T05,33,Yes,PASS
