@@ -1,4 +1,4 @@
-name: Phase 5 CI
+name: Tracker CI and coverage
 on: [push, pull_request]
 jobs:
   tests:
@@ -9,7 +9,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python -m pytest -v
+      - run: python -m pytest -v --cov=src.app.controllers --cov=src.app.repositories --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage.xml
   docker-build:
     runs-on: ubuntu-latest
     steps:
