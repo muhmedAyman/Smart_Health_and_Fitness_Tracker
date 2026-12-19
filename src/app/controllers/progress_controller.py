@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from src.app.repositories import data as repo
+from src.app.services.units import weight_strategy
 from src.app.models import WeightRecord, Workout, Meal, FitnessGoal
 from src.app.controllers.helpers import login_required, current_user, finite_float, active_calorie_goal
 
@@ -14,8 +15,7 @@ def weight_tracking():
         try:
             when = date.fromisoformat(request.form.get("record_date", ""))
             value = finite_float(request.form.get("weight_value", "0"), 1600)
-            if user.preferred_units == "imperial":
-                value /= 2.20462
+            value = weight_strategy(user.preferred_units).weight_from_input(value)
             if value > 700:
                 raise ValueError
             if value <= 0: raise ValueError
@@ -46,9 +46,9 @@ def chart_data(kind):
         return jsonify({"error": "Invalid date range"}), 400
     if kind == "weight":
         rows = repo.weights_between(user_id, start, end)
-        imperial = current_user().preferred_units == "imperial"
-        data = [{"date": r.record_date.isoformat(), "value": round(r.weight_value * 2.20462, 2) if imperial else r.weight_value} for r in rows]
-        return jsonify({"kind": kind, "start": start.isoformat(), "end": end.isoformat(), "unit": "lb" if imperial else "kg", "data": data})
+        units = weight_strategy(current_user().preferred_units)
+        data = [{"date": r.record_date.isoformat(), "value": units.display_weight(r.weight_value)} for r in rows]
+        return jsonify({"kind": kind, "start": start.isoformat(), "end": end.isoformat(), "unit": units.weight_label, "data": data})
     elif kind == "workouts":
         rows = repo.workouts_between(user_id, start, end)
         grouped = {}

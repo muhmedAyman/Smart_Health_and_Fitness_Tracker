@@ -10,3 +10,4 @@ instance/
 *.sqlite3
 .coverage
 htmlcov/
+coverage.xml

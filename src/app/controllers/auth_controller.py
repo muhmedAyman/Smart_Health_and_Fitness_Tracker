@@ -1,6 +1,6 @@
-import hashlib, secrets, smtplib, os
+import hashlib, secrets
 from datetime import datetime, timedelta, timezone
-from email.message import EmailMessage
+from src.app.services.mail import mail_adapter
 from email_validator import validate_email, EmailNotValidError
 from sqlalchemy.exc import IntegrityError
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
@@ -24,21 +24,8 @@ def _valid_email(email):
         return False
 
 def _send_reset_email(user, token):
-    host = os.getenv("SMTP_HOST")
-    if not host:
-        if os.getenv("FLASK_ENV") != "production":
-            current_app.logger.warning("Development password reset link: %s", url_for("auth.reset_password", token=token, _external=True))
-        return
-    msg = EmailMessage()
-    msg["Subject"] = "Smart Health Tracker password reset"
-    msg["From"] = os.getenv("SMTP_FROM", os.getenv("SMTP_USERNAME", "noreply@example.com"))
-    msg["To"] = user.email
-    msg.set_content(f"Use this one-time link to reset your password: {url_for('auth.reset_password', token=token, _external=True)}")
-    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=10) as server:
-        server.starttls()
-        if os.getenv("SMTP_USERNAME"):
-            server.login(os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD", ""))
-        server.send_message(msg)
+    link = url_for("auth.reset_password", token=token, _external=True)
+    mail_adapter().send_reset(user.email, link)
 
 @auth.get("/")
 def home():
