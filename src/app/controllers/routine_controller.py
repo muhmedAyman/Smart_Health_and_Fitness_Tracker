@@ -49,7 +49,7 @@ def routine_detail(routine_id):
             return redirect(url_for("routines.routine_detail", routine_id=routine_id))
         except ValueError:
             flash("Enter valid exercise details.", "error")
-    return render_template("routine_detail.html", routine=routine, can_edit=routine.owner_id == user.user_id)
+    return render_template("routine_detail.html", routine=routine, can_edit=routine.owner_id == user.user_id, favorite=repo.favorite_for(user.user_id, routine_id) is not None)
 
 @routines.post("/routines/<int:routine_id>/share")
 @login_required

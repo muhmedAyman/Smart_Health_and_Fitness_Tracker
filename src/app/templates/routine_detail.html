@@ -1,4 +1,7 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ routine.title }}</h1><p>{{ routine.description }}</p><p>Visibility: {{ routine.visibility }}</p><ol>{% for e in routine.exercises|sort(attribute='order_no') %}<li>{{ e.exercise_name }} · {{ e.sets or '-' }} sets · {{ e.repetitions or '-' }} reps · {{ e.instructions }}</li>{% else %}<li>No exercises added.</li>{% endfor %}</ol>{% if can_edit %}
+{% extends 'base.html' %}{% block content %}<h1>{{ routine.title }}</h1><p>{{ routine.description }}</p><p>Visibility: {{ routine.visibility }}</p><ol>{% for e in routine.exercises|sort(attribute='order_no') %}<li>{{ e.exercise_name }} · {{ e.sets or '-' }} sets · {{ e.repetitions or '-' }} reps · {{ e.instructions }}</li>{% else %}<li>No exercises added.</li>{% endfor %}</ol><form method="post" action="{{ url_for('bonus.toggle_favorite',routine_id=routine.routine_id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button>{{ 'Remove favorite' if favorite else 'Add favorite' }}</button></form>
+{% if can_edit %}
 <div class="form-card wide">
   <h2>Change visibility</h2>
   <form method="post" action="{{ url_for('routines.change_visibility',routine_id=routine.routine_id) }}">

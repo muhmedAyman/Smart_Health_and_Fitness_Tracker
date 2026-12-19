@@ -59,3 +59,14 @@ CREATE INDEX IF NOT EXISTS ix_meals_meal_date ON meals(meal_date);
 CREATE INDEX IF NOT EXISTS ix_weight_records_user_id ON weight_records(user_id);
 CREATE INDEX IF NOT EXISTS ix_weight_records_record_date ON weight_records(record_date);
 CREATE INDEX IF NOT EXISTS ix_workout_routines_owner_id ON workout_routines(owner_id);
+
+CREATE TABLE IF NOT EXISTS water_records (
+ record_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+ record_date DATE NOT NULL, amount_ml INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_water_records_user_id ON water_records(user_id);
+CREATE TABLE IF NOT EXISTS routine_favorites (
+ user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+ routine_id INTEGER NOT NULL REFERENCES workout_routines(routine_id) ON DELETE CASCADE,
+ PRIMARY KEY (user_id, routine_id)
+);

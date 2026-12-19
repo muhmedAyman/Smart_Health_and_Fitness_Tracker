@@ -24,6 +24,9 @@
       <a href="{{ url_for('progress.weight_tracking') }}">Weight</a>
       <a href="{{ url_for('progress.progress_page') }}">Progress</a>
       <a href="{{ url_for('routines.routine_list') }}">Routines</a>
+      <a href="{{ url_for('bonus.water') }}">Water</a>
+      <a href="{{ url_for('bonus.favorites') }}">Favorites</a>
+      <a href="{{ url_for('bonus.export_records') }}">Export CSV</a>
       <a href="{{ url_for('auth.logout') }}">Logout</a>
     </nav>
     {% else %}
@@ -37,7 +40,7 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer><div class="container">CSAI 203 · Phase 5</div></footer>
+<footer><div class="container">CSAI 203 · Bonus</div></footer>
 </body>
 </html>
 

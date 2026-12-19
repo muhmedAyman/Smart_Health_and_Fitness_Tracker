@@ -55,8 +55,10 @@ def read_items():
 @meals.get("/meals")
 @login_required
 def meal_list():
-    items = repo.meals_for(current_user().user_id)
-    return render_template("meals.html", meals=items)
+    kind = request.args.get("category", "")
+    search = request.args.get("search", "").strip()[:120]
+    items = repo.meals_for(current_user().user_id, kind, search)
+    return render_template("meals.html", meals=items, category=kind, search=search)
 
 @meals.route("/meals/new", methods=["GET", "POST"])
 @login_required

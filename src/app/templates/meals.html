@@ -1,1 +1,12 @@
-{% extends 'base.html' %}{% block content %}<div class="heading-row"><h1>Meals</h1><a class="button-link" href="{{ url_for('meals.create_meal') }}">Log meal</a></div><table><tr><th>Date</th><th>Category</th><th>Calories</th><th></th></tr>{% for m in meals %}<tr><td>{{ m.meal_date }}</td><td>{{ m.meal_type }}</td><td>{{ m.total_calories }}</td><td><a href="{{ url_for('meals.manage_items',meal_id=m.meal_id) }}">Manage items</a></td></tr>{% else %}<tr><td colspan="4">No meals recorded yet.</td></tr>{% endfor %}</table>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<div class="heading-row"><h1>Meals</h1><a class="button-link" href="{{ url_for('meals.create_meal') }}">Log meal</a></div>
+<form class="form-card wide" method="get">
+  <label>Search food name</label><input name="search" value="{{ search }}" maxlength="120" placeholder="Food name">
+  <label>Category</label><select name="category"><option value="">All categories</option>{% for c in ['breakfast','lunch','dinner','snack'] %}<option {% if category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <button>Search</button> <a href="{{ url_for('meals.meal_list') }}">Clear</a>
+</form>
+<table><tr><th>Date</th><th>Category</th><th>Calories</th><th>Actions</th></tr>
+{% for m in meals %}<tr><td>{{ m.meal_date }}</td><td>{{ m.meal_type }}</td><td>{{ m.total_calories }}</td><td><a href="{{ url_for('meals.manage_items',meal_id=m.meal_id) }}">Manage items</a> · <a href="{{ url_for('bonus.edit_meal',meal_id=m.meal_id) }}">Edit details</a></td></tr>
+{% else %}<tr><td colspan="4">No meals recorded for this search.</td></tr>{% endfor %}
+</table>{% endblock %}

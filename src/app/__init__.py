@@ -46,8 +46,9 @@ def create_app(config_name=None, test_config=None):
     from src.app.controllers.meal_controller import meals
     from src.app.controllers.progress_controller import progress
     from src.app.controllers.routine_controller import routines
+    from src.app.controllers.bonus_controller import bonus
 
-    for blueprint in (auth, profile, goals, workouts, meals, progress, routines):
+    for blueprint in (auth, profile, goals, workouts, meals, progress, routines, bonus):
         app.register_blueprint(blueprint)
 
     @app.get("/health")
