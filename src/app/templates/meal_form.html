@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-card wide">
+  <h1>Log a meal</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Date</label>
+    <input type="date" name="meal_date" value="{{ today }}" required>
+    <label>Category</label>
+    <select name="meal_type">
+      {% for type in ['breakfast', 'lunch', 'dinner', 'snack'] %}<option>{{ type }}</option>{% endfor %}
+    </select>
+    <div id="food-items">
+      {% include '_food_fields.html' %}
+    </div>
+    <button type="button" onclick="addFood()">Add food item</button>
+    <p>Meal total: <strong id="meal-total">0.00</strong> kcal</p>
+    <button type="submit">Save meal</button>
+  </form>
+</div>
+{% include '_food_script.html' %}
+{% endblock %}

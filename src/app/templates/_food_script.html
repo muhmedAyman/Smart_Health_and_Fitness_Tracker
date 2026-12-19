@@ -1,0 +1,40 @@
+<script>
+function calculateFood(row) {
+  const calories = Number(row.querySelector('[name="calories_per_serving"]').value);
+  const quantity = Number(row.querySelector('[name="quantity"]').value);
+  const total = calories >= 0 && quantity > 0 ? calories * quantity : 0;
+  row.querySelector('.food-total').textContent = total.toFixed(2);
+  const mealTotal = document.getElementById('meal-total');
+  if (mealTotal) {
+    let sum = 0;
+    document.querySelectorAll('.food-total').forEach(item => sum += Number(item.textContent));
+    mealTotal.textContent = sum.toFixed(2);
+  }
+}
+
+function fillFood(select) {
+  const row = select.closest('.food-row');
+  row.querySelector('[name="food_name"]').value = select.value;
+  row.querySelector('[name="calories_per_serving"]').value = select.selectedOptions[0].dataset.calories || '';
+  calculateFood(row);
+}
+
+function addFood() {
+  const items = document.getElementById('food-items');
+  const row = items.firstElementChild.cloneNode(true);
+  row.querySelector('select').selectedIndex = 0;
+  row.querySelector('[name="food_name"]').value = '';
+  row.querySelector('[name="calories_per_serving"]').value = '';
+  row.querySelector('[name="quantity"]').value = '1';
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.textContent = 'Remove';
+  remove.onclick = function () {
+    row.remove();
+    calculateFood(items.firstElementChild);
+  };
+  row.appendChild(remove);
+  items.appendChild(row);
+  calculateFood(row);
+}
+</script>
