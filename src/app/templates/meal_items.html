@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ meal.meal_type }} · {{ meal.meal_date }}</h1>
+<p>Total: <strong>{{ meal.total_calories }} kcal</strong></p>
+<div class="form-card wide">
+  <h2>Add food</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% include '_food_fields.html' %}
+    <button>Add item</button>
+  </form>
+</div>
+<table>
+  <tr><th>Food</th><th>Calories per serving</th><th>Quantity</th><th>Calories</th><th></th></tr>
+  {% for i in meal.items %}
+  <tr>
+    <td>{{ i.display_name }}</td>
+    <td>{{ i.unit_calories }}</td>
+    <td>
+      <form class="inline" method="post" action="{{ url_for('meals.update_item',item_id=i.meal_item_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="small" type="number" step="any" min="0" max="10000" name="quantity" value="{{ i.quantity }}" required>
+        <button>Update</button>
+      </form>
+    </td>
+    <td>{{ i.calculated_calories }}</td>
+    <td>
+      <form method="post" action="{{ url_for('meals.delete_item',item_id=i.meal_item_id) }}" onsubmit="return confirm('Remove this item? If the meal is empty, it will be removed.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="danger">Remove</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% include '_food_script.html' %}
+{% endblock %}

@@ -1,0 +1,16 @@
+<div class="food-row" oninput="calculateFood(this)">
+  <label>Choose a preset (optional)</label>
+  <select onchange="fillFood(this)">
+    <option value="">Enter your own food</option>
+    {% for f in foods %}
+    <option value="{{ f.name }}" data-calories="{{ f.calories_per_serving }}">{{ f.name }} · {{ f.calories_per_serving }} kcal / {{ f.serving_description }}</option>
+    {% endfor %}
+  </select>
+  <label>Food name</label>
+  <input type="text" name="food_name" maxlength="120" placeholder="Enter food name" required>
+  <label>Calories per serving (kcal)</label>
+  <input type="number" name="calories_per_serving" step="any" min="0" max="1000000" required>
+  <label>Quantity (servings)</label>
+  <input type="number" name="quantity" step="any" min="0" max="10000" value="1" required>
+  <p>Item total: <strong class="food-total">0.00</strong> kcal</p>
+</div>

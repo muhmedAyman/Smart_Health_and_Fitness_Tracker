@@ -1,0 +1,16 @@
+TRANSCRIPTION OF USER-PROVIDED TERMINAL SCREENSHOT (05_Docker_Pytest_26_Passed.png)
+Command: docker compose exec web python -m pytest -v
+Container platform: Linux
+Python 3.12.16; pytest 8.3.4; pluggy 1.7.0
+Root directory: /app
+Collected: 26 items
+
+tests/test_auth_profile.py         7 passed
+tests/test_goals_progress.py       3 passed
+tests/test_meals.py                3 passed
+tests/test_robustness.py           7 passed
+tests/test_workouts_routines.py    6 passed
+
+26 passed in 20.46s
+
+This is a summary/transcription of the actual screenshot provided by the team, not a separately generated test run. The source screenshot is preserved. No test code was changed after this run.

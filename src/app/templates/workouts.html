@@ -1,15 +1,1 @@
-{% extends 'base.html' %}
-{% block content %}
-<div class="heading-row"><h1>Workout History</h1><a class="button-link" href="{{ url_for('workouts.save_workout') }}">Add Workout</a></div>
-{% if workouts %}
-<table><thead><tr><th>Date</th><th>Type</th><th>Duration</th><th>Notes</th><th>Actions</th></tr></thead><tbody>
-{% for workout in workouts %}
-<tr>
-  <td>{{ workout.workout_date }}</td><td>{{ workout.workout_type }}</td><td>{{ workout.duration_min }} min</td><td>{{ workout.notes or '-' }}</td>
-  <td class="actions"><a href="{{ url_for('workouts.save_workout', workout_id=workout.workout_id) }}">Edit</a>
-  <form class="inline" method="post" action="{{ url_for('workouts.delete_workout', workout_id=workout.workout_id) }}" onsubmit="return confirm('Delete this workout?')"><button class="danger" type="submit">Delete</button></form></td>
-</tr>
-{% endfor %}
-</tbody></table>
-{% else %}<p class="empty">No workouts recorded yet.</p>{% endif %}
-{% endblock %}
+{% extends 'base.html' %}{% block content %}<div class="heading-row"><h1>Workout history</h1><a class="button-link" href="{{ url_for('workouts.save_workout') }}">Add workout</a></div><form class="filters" method="get"><label>Start</label><input type="date" name="start" value="{{ request.args.get('start', '') }}"><label>End</label><input type="date" name="end" value="{{ request.args.get('end', '') }}"><label>Type</label><input name="type" placeholder="e.g. Running" value="{{ request.args.get('type', '') }}"><button>Filter</button></form><table><tr><th>Date</th><th>Type</th><th>Duration</th><th>Details</th><th>Actions</th></tr>{% for w in workouts %}<tr><td>{{ w.workout_date }}</td><td>{{ w.workout_type }}</td><td>{{ w.duration_min }} min</td><td><a href="{{ url_for('workouts.exercises',workout_id=w.workout_id) }}">Exercises ({{ w.exercises|length }})</a></td><td><a href="{{ url_for('workouts.save_workout',workout_id=w.workout_id) }}">Edit</a><form class="inline" method="post" action="{{ url_for('workouts.delete_workout',workout_id=w.workout_id) }}" onsubmit="return confirm('Delete this workout?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>{% else %}<tr><td colspan="5">No workouts found.</td></tr>{% endfor %}</table>{% endblock %}
