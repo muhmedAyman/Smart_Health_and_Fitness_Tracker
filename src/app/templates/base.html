@@ -19,7 +19,11 @@
       <a href="{{ url_for('profile.manage_profile') }}">Profile</a>
       <a href="{{ url_for('goals.manage_goals') }}">Goals</a>
       <a href="{{ url_for('workouts.history') }}">Workouts</a>
+      <a href="{{ url_for('meals.meal_list') }}">Meals</a>
+      <a href="{{ url_for('meals.daily_summary') }}">Summary</a>
       <a href="{{ url_for('progress.weight_tracking') }}">Weight</a>
+      <a href="{{ url_for('progress.progress_page') }}">Progress</a>
+      <a href="{{ url_for('routines.routine_list') }}">Routines</a>
       <a href="{{ url_for('auth.logout') }}">Logout</a>
     </nav>
     {% else %}
@@ -33,6 +37,7 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer><div class="container">CSAI 203 · Phase 4 Prototype</div></footer>
+<footer><div class="container">CSAI 203 · Phase 5</div></footer>
 </body>
 </html>
+

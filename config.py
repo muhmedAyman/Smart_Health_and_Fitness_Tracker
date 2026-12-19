@@ -1,8 +1,26 @@
 import os
+from dotenv import load_dotenv
 
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+# Load local development settings when a .env file is present.
+load_dotenv()
+
+
+def _flag(name, default=False):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY", "change-this-secret-key")
-    SQLALCHEMY_DATABASE_URI = "sqlite:///health_tracker.db"
+    SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me-before-deployment")
+    # Flask-SQLAlchemy resolves relative SQLite URIs inside Flask's instance folder.
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///health_tracker.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    # Secure cookies need HTTPS. Default: on in production, but overridable with
+    # SESSION_COOKIE_SECURE=false when running the production image over plain http://.
+    SESSION_COOKIE_SECURE = _flag("SESSION_COOKIE_SECURE", os.getenv("FLASK_ENV") == "production")
+    WTF_CSRF_ENABLED = True
+    RESET_TOKEN_MINUTES = 30
